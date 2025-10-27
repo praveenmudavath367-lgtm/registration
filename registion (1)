@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Event Registration — One Slide</title>
+  <meta name="description" content="Single-slide event registration form with validation and CSV download." />
+  <style>
+    :root{
+      --bg:#0f1724; /* dark navy */
+      --card:#0b1220;
+      --accent:#7c3aed; /* violet */
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.12), transparent),
+                  radial-gradient(800px 400px at 90% 90%, rgba(14,165,233,0.06), transparent),
+                  var(--bg);
+      color:#eef2ff;
+      display:flex;align-items:center;justify-content:center;padding:32px;
+    }
+    .slide{
+      width:100%;max-width:980px;height:640px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+      border-radius:18px;padding:28px;display:grid;grid-template-columns:1fr 420px;gap:20px;box-shadow:0 10px 40px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .left{padding:24px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:20px}
+    h1{margin:14px 0 6px;font-size:22px}
+    p.lead{margin:0;color:var(--muted)}
+    .info{margin-top:18px;background:var(--glass);padding:14px;border-radius:12px;color:var(--muted);font-size:14px}
+
+    form{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+    label{font-size:13px;color:var(--muted)}
+    input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;font-size:15px}
+    textarea{min-height:92px;resize:vertical}
+    .row{display:flex;gap:10px}
+    .row .col{flex:1}
+    .small{font-size:13px;color:var(--muted)}
+    .actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+    button{background:linear-gradient(90deg,var(--accent),#06b6d4);border:none;padding:10px 14px;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    .right{padding:20px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px}
+    .summary{display:flex;flex-direction:column;gap:10px}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .ticket-card{padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)}
+    .success{display:none;padding:12px;border-radius:10px;background:linear-gradient(90deg,rgba(16,185,129,0.12),transparent);color:#bbf7d0}
+    .error{color:#fecaca;font-size:13px}
+
+    footer{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;font-size:12px;color:var(--muted)}
+
+    /* responsive */
+    @media (max-width:980px){
+      .slide{grid-template-columns:1fr;max-width:760px;height:auto}
+      .right{order: -1}
+    }
+  </style>
+</head>
+<body>
+  <div class="slide" role="main" aria-labelledby="regTitle">
+    <section class="left" aria-label="registration form">
+      <div class="brand">
+        <div class="logo" aria-hidden>ER</div>
+        <div>
+          <div style="font-size:13px;color:var(--muted)">EVENT</div>
+          <h1 id="regTitle">Register for: <span id="eventName">Registon — Community Meetup</span></h1>
+          <p class="lead">Join us for talks, networking, and hands-on workshops. Fill the form to reserve your seat.</p>
+        </div>
+      </div>
+
+      <div class="info" role="note">
+        <strong>Date:</strong> November 15, 2025 &nbsp; • &nbsp; <strong>Location:</strong> Main Hall, Registon Centre
+      </div>
+
+      <form id="regForm" novalidate>
+        <div class="row">
+          <div class="col">
+            <label for="fullName">Full name</label>
+            <input id="fullName" name="fullName" type="text" inputmode="text" placeholder="Jane Doe" required aria-required="true" />
+            <div class="error" id="errName" aria-live="polite"></div>
+          </div>
+          <div class="col">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="+91 98765 43210" />
+          </div>
+        </div>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="jane@example.com" required aria-required="true" />
+        <div class="error" id="errEmail" aria-live="polite"></div>
+
+        <label for="org">Organization / Company <span class="small">(optional)</span></label>
+        <input id="org" name="org" type="text" placeholder="Acme Corp" />
+
+        <div class="row">
+          <div class="col">
+            <label for="ticket">Ticket type</label>
+            <select id="ticket" name="ticket">
+              <option value="general">General — Free</option>
+              <option value="student">Student — Free (ID required)</option>
+              <option value="vip">VIP — ₹500</option>
+            </select>
+          </div>
+          <div class="col">
+            <label for="guests">Guests</label>
+            <select id="guests" name="guests">
+              <option>0</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="notes">Any notes / dietary needs <span class="small">(optional)</span></label>
+        <textarea id="notes" name="notes" placeholder="Let us know if you have accessibility needs or dietary restrictions"></textarea>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+          <input id="agree" name="agree" type="checkbox" />
+          <label for="agree" class="small">I agree to receive event updates by email. <span style="color:var(--muted)">(You can unsubscribe anytime)</span></label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submitBtn">Reserve Spot</button>
+          <button type="button" class="ghost" id="clearBtn">Clear</button>
+          <button type="button" class="ghost" id="downloadBtn">Download CSV</button>
+        </div>
+
+        <div class="success" id="successBox" role="status" aria-live="polite">Registration saved! Download your copy or submit another entry.</div>
+      </form>
+
+      <div style="margin-top:14px;color:var(--muted);font-size:13px">Tip: this page is a single-slide registration UI — it stores entries in your browser and lets you download them as CSV.</div>
+
+    </section>
+
+    <aside class="right" aria-label="summary & attendees">
+      <div class="summary">
+        <div class="meta">
+          <div>
+            <div style="font-size:13px;color:var(--muted)">Live preview</div>
+            <div style="font-weight:700;font-size:18px" id="previewName">—</div>
+            <div class="small" id="previewEmail">—</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small">Seats reserved</div>
+            <div style="font-size:22px;font-weight:700" id="count">0</div>
+          </div>
+        </div>
+
+        <div style="margin-top:6px">
+          <div class="ticket-card">
+            <div style="font-size:13px;color:var(--muted)">Latest registration</div>
+            <div id="latest" style="margin-top:8px">No entries yet.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;font-size:13px;color:var(--muted)">Entries stored locally — use "Download CSV" to export. Reloading the page will preserve entries (localStorage).</div>
+
+        <div style="margin-top:12px">
+          <button id="viewList" class="ghost" type="button">View all entries</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;font-size:12px;color:var(--muted)">
+        Built for single-slide presentations and quick demos. Accessible, responsive, no backend required.
+      </div>
+    </aside>
+  </div>
+
+  <footer>© Registon — Automated demo single-slide registration</footer>
+
+  <script>
+    // Helper utilities
+    const qs = s=>document.querySelector(s);
+    const qsa = s=>document.querySelectorAll(s);
+
+    const form = qs('#regForm');
+    const submitBtn = qs('#submitBtn');
+    const clearBtn = qs('#clearBtn');
+    const downloadBtn = qs('#downloadBtn');
+    const viewList = qs('#viewList');
+    const successBox = qs('#successBox');
+
+    const previewName = qs('#previewName');
+    const previewEmail = qs('#previewEmail');
+    const latest = qs('#latest');
+    const countEl = qs('#count');
+
+    const ERR_NAME = qs('#errName');
+    const ERR_EMAIL = qs('#errEmail');
+
+    // storage key
+    const STORAGE_KEY = 'registon_entries_v1';
+
+    function loadEntries(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw? JSON.parse(raw) : [];
+      }catch(e){return []}
+    }
+    function saveEntries(arr){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    // populate preview
+    function updatePreview(){
+      const entries = loadEntries();
+      countEl.textContent = entries.length;
+      if(entries.length>0){
+        const last = entries[entries.length-1];
+        previewName.textContent = last.fullName || '—';
+        previewEmail.textContent = last.email || '—';
+        latest.innerHTML = `<strong>${escapeHtml(last.fullName||'—')}</strong><div class="small">${escapeHtml(last.email||'—')} • ${escapeHtml(last.ticket||'—')}</div>`;
+      }else{
+        previewName.textContent = '—';
+        previewEmail.textContent = '—';
+        latest.textContent = 'No entries yet.';
+      }
+    }
+
+    function escapeHtml(s){
+      if(!s) return '';
+      return s.replace(/[&<>\"']/g, c=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"
+      }[c]));
+    }
+
+    // basic validation
+    function validate(formData){
+      let ok = true;
+      ERR_NAME.textContent = '';
+      ERR_EMAIL.textContent = '';
+
+      if(!formData.get('fullName') || formData.get('fullName').trim().length < 2){
+        ERR_NAME.textContent = 'Please enter your full name.'; ok=false;
+      }
+      const email = formData.get('email') || '';
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+        ERR_EMAIL.textContent = 'Please enter a valid email address.'; ok=false;
+      }
+      return ok;
+    }
+
+    form.addEventListener('input', (e)=>{
+      // live preview of name & email
+      const name = qs('#fullName').value.trim();
+      const email = qs('#email').value.trim();
+      previewName.textContent = name || '—';
+      previewEmail.textContent = email || '—';
+    });
+
+    form.addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const fd = new FormData(form);
+      if(!validate(fd)) return;
+
+      const entry = {
+        id: Date.now(),
+        fullName: fd.get('fullName').trim(),
+        email: fd.get('email').trim(),
+        phone: fd.get('phone')?.trim()||'',
+        org: fd.get('org')?.trim()||'',
+        ticket: fd.get('ticket'),
+        guests: fd.get('guests'),
+        notes: fd.get('notes')?.trim()||'',
+        agree: fd.get('agree')? true : false,
+        created: new Date().toISOString()
+      };
+
+      const arr = loadEntries();
+      arr.push(entry);
+      saveEntries(arr);
+      updatePreview();
+      successBox.style.display='block';
+
+      // quick animation + auto-hide
+      setTimeout(()=>{ successBox.style.opacity='1'; }, 40);
+      setTimeout(()=>{ successBox.style.opacity='0'; setTimeout(()=> successBox.style.display='none',300)}, 4000);
+
+      // reset form but keep org and ticket perhaps
+      form.reset();
+    });
+
+    clearBtn.addEventListener('click', ()=>{
+      if(confirm('Clear the form fields?')) form.reset();
+    });
+
+    // Download CSV
+    function toCSV(rows){
+      if(!rows || rows.length===0) return '';
+      const keys = ['id','created','fullName','email','phone','org','ticket','guests','notes','agree'];
+      const esc = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g,'""') + '"';
+      const lines = [keys.map(esc).join(',')];
+      for(const r of rows){
+        lines.push(keys.map(k=>esc(r[k])).join(','));
+      }
+      return lines.join('\n');
+    }
+
+    downloadBtn.addEventListener('click', ()=>{
+      const entries = loadEntries();
+      if(entries.length===0){ alert('No entries to download.'); return; }
+      const csv = toCSV(entries);
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'registon-entries.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    viewList.addEventListener('click', ()=>{
+      const entries = loadEntries();
+      if(entries.length===0){ alert('No entries saved.'); return; }
+      const pretty = entries.map(e=>`• ${e.fullName} — ${e.email} — ${e.ticket} — ${new Date(e.created).toLocaleString()}`).join('\n');
+      alert(pretty);
+    });
+
+    // set initial state
+    updatePreview();
+
+    // accessibility: keyboard shortcut (R) to focus name field
+    window.addEventListener('keydown',(e)=>{
+      if(e.key.toLowerCase()==='r' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); qs('#fullName').focus(); }
+    });
+
+  </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
